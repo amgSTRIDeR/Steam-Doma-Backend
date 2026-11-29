@@ -13,6 +13,21 @@
       "label": "Steam Doma GraphQL API"
     }
   },
+
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": {},
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
+  },
+
+  "mounts": [
+    "source=${localEnv:HOME}/.copilot/AGENTS.md,target=/workspace/AGENTS.md,type=bind,readonly",
+    "source=${localEnv:HOME}/.claude,target=/root/.claude,type=bind"
+  ],
+
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/root/.claude"
+  },
+
   "customizations": {
     "vscode": {
       "extensions": [
