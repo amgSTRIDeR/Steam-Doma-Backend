@@ -93,6 +93,19 @@ uv run --env-file .env python -m scripts.setup_game_indexes
 
 Seeding is an explicit administrative operation, not part of application startup or deployment. Do not run it against an already populated database.
 
+The dataset contains games with sexual content. Filter them out before seeding, then review the report and seed the filtered copy:
+
+```bash
+uv run python -m scripts.filter_adult_games data/steam_games.json data/steam_games.clean.json \
+    --report data/steam_games.removed.json
+```
+
+To remove the reported games from an already seeded database, run a dry run first, then repeat with `--apply`:
+
+```bash
+uv run --env-file .env python -m scripts.remove_filtered_games data/steam_games.removed.json
+```
+
 For authorized Azure DocumentDB diagnostics, create `.env.azure` with the following settings and Azure-provided values:
 
 ```dotenv
@@ -107,6 +120,21 @@ Keep credentials out of source control. Check connectivity with:
 
 ```bash
 uv run --env-file .env.azure python scripts/check_azure_documentdb.py
+```
+
+Administrative scripts run from a local machine need network access to the cluster. A `ServerSelectionTimeoutError` usually means the client IP is not allowed:
+
+1. In the Azure portal, open the DocumentDB cluster and go to **Settings → Networking**.
+2. Enable **Public access** if it is disabled, and add a firewall rule for the current client IP. The rule takes effect within a few minutes.
+3. Make sure outbound connections to port `10260` are not blocked by the local network or VPN.
+
+Grant this access only for the duration of the maintenance task. Afterwards, remove the client IP rule and disable public access again if it was enabled only for this task. Do not remove rules that the deployed backend relies on; verify `/health` after changing network settings.
+
+To remove reported games from the Azure database, use the same `.env.azure` file:
+
+```bash
+uv run --env-file .env.azure python -m scripts.remove_filtered_games data/steam_games.removed.json
+uv run --env-file .env.azure python -m scripts.remove_filtered_games data/steam_games.removed.json --apply
 ```
 
 ## Development
